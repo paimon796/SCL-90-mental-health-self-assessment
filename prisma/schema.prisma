@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AssessmentSession {
+  id              String            @id @default(cuid())
+  anonymousId     String
+  scaleVersion    String            @default("1.0.0")
+  status          String            @default("IN_PROGRESS") // IN_PROGRESS | COMPLETED
+  currentIndex    Int               @default(0)
+  answersJson     String            @default("{}")
+  durationSeconds Int               @default(0)
+  startedAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  completedAt     DateTime?
+  result          AssessmentResult?
+
+  @@index([anonymousId, startedAt])
+  @@index([anonymousId, status])
+}
+
+model AssessmentResult {
+  id               String            @id @default(cuid())
+  sessionId        String            @unique
+  session          AssessmentSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  totalScore       Float
+  gsi              Float
+  negativeCount    Int
+  positiveCount    Int
+  psdi             Float
+  factorScoresJson String
+  isScreenPositive Boolean
+  hasCrisisAlert   Boolean           @default(false)
+  validityWarning  String?
+  overallLevel     String            // NORMAL | MILD | MODERATE | SEVERE
+  aiInsightText    String?
+  aiProvider       String?           // llm | rule-fallback
+  createdAt        DateTime          @default(now())
+
+  @@index([createdAt])
+}
