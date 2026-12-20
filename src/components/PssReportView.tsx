@@ -1,8 +1,29 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Printer, RotateCcw, Gauge, CheckCircle2, ArrowRight } from "lucide-react";
-import type { StoredPssReport } from "@/lib/hub-reports";
+import {
+  Printer,
+  RotateCcw,
+  Gauge,
+  CheckCircle2,
+  ArrowRight,
+  History,
+} from "lucide-react";
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ReferenceLine,
+} from "recharts";
+import {
+  getLocalPssReports,
+  type StoredPssReport,
+} from "@/lib/hub-reports";
 import type { PssStressLevel } from "@/lib/pss-engine";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
 import { formatDateTime, formatDuration } from "@/lib/utils";
@@ -14,9 +35,22 @@ const LEVEL_BADGE: Record<PssStressLevel, string> = {
 };
 
 export function PssReportView({ report }: { report: StoredPssReport }) {
+  const [history, setHistory] = useState<StoredPssReport[]>([]);
+
+  useEffect(() => {
+    setHistory(getLocalPssReports());
+  }, []);
+
   const scorePct = Math.min(100, Math.round((report.totalScore / 40) * 100));
   const distressPct = Math.round((report.distressScore / 24) * 100);
   const copingPct = Math.round((report.copingScore / 16) * 100);
+
+  const trendData = [...history]
+    .reverse()
+    .map((item) => ({
+      date: formatDateTime(item.createdAt).slice(5, 16),
+      totalScore: item.totalScore,
+    }));
 
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
@@ -61,7 +95,7 @@ export function PssReportView({ report }: { report: StoredPssReport }) {
       <DisclaimerBanner compact variant="pss" />
 
       {/* 压力总分仪表卡片 */}
-      <section className="rounded-3xl border border-[#dce7e3] bg-white p-6 shadow-xs sm:p-8">
+      <section className="print-break-avoid rounded-3xl border border-[#dce7e3] bg-white p-6 shadow-xs sm:p-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <div className="text-xs font-medium text-[#5c746e]">
@@ -77,7 +111,7 @@ export function PssReportView({ report }: { report: StoredPssReport }) {
               {report.headline}
             </p>
           </div>
-          <div className="flex gap-2 text-xs text-[#5c746e]">
+          <div className="flex flex-wrap gap-2 text-xs text-[#5c746e]">
             <span>0–13 低压力</span>
             <span>·</span>
             <span>14–26 中等压力</span>
@@ -138,7 +172,7 @@ export function PssReportView({ report }: { report: StoredPssReport }) {
       </section>
 
       {/* 可落地减压行动建议 */}
-      <section className="rounded-3xl border border-[#dce7e3] bg-white p-6">
+      <section className="print-break-avoid rounded-3xl border border-[#dce7e3] bg-white p-6">
         <h3 className="text-base font-bold text-[#172b26]">
           即刻可落地的温和减压建议
         </h3>
@@ -171,6 +205,58 @@ export function PssReportView({ report }: { report: StoredPssReport }) {
           </Link>
         </div>
       </section>
+
+      {/* 历次压力趋势折线图 */}
+      {trendData.length >= 2 && (
+        <section className="print-break-avoid rounded-3xl border border-[#dce7e3] bg-white p-5 shadow-xs sm:p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h3 className="text-base font-bold text-[#172b26]">
+                历次压力总分趋势变化
+              </h3>
+              <p className="text-xs text-[#5c746e]">
+                14 分与 27 分为中等压力与高压力参考分界线
+              </p>
+            </div>
+            <Link
+              href="/history/"
+              className="no-print inline-flex items-center gap-1 text-xs font-medium text-[#4a6799] hover:underline"
+            >
+              <History className="h-3.5 w-3.5" />
+              历史报告中心
+            </Link>
+          </div>
+          <div className="h-[220px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart
+                data={trendData}
+                margin={{ top: 10, right: 16, left: -16, bottom: 5 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#e8f0ed" />
+                <XAxis dataKey="date" tick={{ fill: "#4a635d", fontSize: 11 }} />
+                <YAxis domain={[0, 40]} tick={{ fill: "#6b827c", fontSize: 11 }} />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: "12px",
+                    border: "1px solid #dce7e3",
+                    fontSize: "12px",
+                  }}
+                />
+                <ReferenceLine y={14} stroke="#d99b26" strokeDasharray="4 4" />
+                <ReferenceLine y={27} stroke="#c84648" strokeDasharray="4 4" />
+                <Line
+                  type="monotone"
+                  dataKey="totalScore"
+                  name="压力总分"
+                  stroke="#4a6799"
+                  strokeWidth={2.5}
+                  dot={{ r: 4, fill: "#4a6799" }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

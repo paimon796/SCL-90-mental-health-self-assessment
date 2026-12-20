@@ -43,6 +43,7 @@ export function TcmQuiz({ scale }: TcmQuizProps) {
     answers,
     elapsedSeconds,
     hasHydrated,
+    setGender,
     setAnswer,
     setCurrentIndex,
     tickSecond,
@@ -277,11 +278,24 @@ export function TcmQuiz({ scale }: TcmQuizProps) {
               exit={{ opacity: 0, x: direction * -24 }}
               transition={{ duration: 0.18, ease: "easeOut" }}
             >
-              <div className="flex items-center justify-between text-xs text-[#5c746e]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5c746e]">
                 <span className="font-semibold text-[#3b7245]">
                   第 {currentQuestion.order} 题 / 共 {totalQuestions} 题
                 </span>
-                <span>近一年来的日常身体感受</span>
+                <div className="flex items-center gap-2">
+                  {(currentQuestion.femaleText || currentQuestion.maleText) && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setGender(gender === "female" ? "male" : "female")
+                      }
+                      className="rounded-md border border-[#cfe0cf] bg-[#eef6ea] px-2 py-0.5 text-[11px] font-medium text-[#2f5d38] hover:bg-[#dfeed8]"
+                    >
+                      当前：{gender === "female" ? "女性题干" : "男性题干"} · 点此切换
+                    </button>
+                  )}
+                  <span>近一年来的日常身体感受</span>
+                </div>
               </div>
 
               <h2 className="mt-5 min-h-[4rem] text-xl font-bold leading-snug text-[#172b26] sm:text-2xl">
@@ -439,6 +453,21 @@ export function TcmQuiz({ scale }: TcmQuizProps) {
                 >
                   <X className="h-5 w-5" />
                 </button>
+              </div>
+
+              <div className="flex items-center gap-4 border-b border-[#eef4f2] bg-[#f9fcfb] px-5 py-2.5 text-xs text-[#5c746e]">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-3 w-3 rounded bg-[#3b7245]" />
+                  已作答
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-3 w-3 rounded border-2 border-[#3b7245] bg-[#eef6ea]" />
+                  当前题
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-3 w-3 rounded border border-[#d6e4df] bg-white" />
+                  未作答
+                </span>
               </div>
 
               <div className="flex-1 overflow-y-auto p-5">

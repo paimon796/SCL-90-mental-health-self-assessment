@@ -87,7 +87,7 @@ export function SiteHeader({ active = "home" }: SiteHeaderProps) {
           </div>
         </Link>
 
-        <nav className="flex items-center gap-1 overflow-x-auto">
+        <nav className="no-scrollbar flex items-center gap-1 overflow-x-auto">
           {navItems.map((item) => (
             <Link
               key={item.key}

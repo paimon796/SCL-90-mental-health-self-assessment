@@ -119,8 +119,11 @@ export function TcmReportCharts({ constitutions }: TcmReportChartsProps) {
               <CartesianGrid strokeDasharray="3 3" stroke="#e8f0ed" />
               <XAxis
                 dataKey="shortName"
-                tick={{ fill: "#38524c", fontSize: 12 }}
+                tick={{ fill: "#38524c", fontSize: 11 }}
                 interval={0}
+                angle={-20}
+                textAnchor="end"
+                height={44}
               />
               <YAxis
                 domain={[0, 100]}

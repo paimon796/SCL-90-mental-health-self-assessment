@@ -91,8 +91,10 @@ export function TcmReportView({ report }: { report: StoredTcmReport }) {
             {primary.name}
           </div>
           <div className="mt-1 text-xs text-[#5c746e]">
-            转化分 <strong>{primary.convertedScore}</strong> 分 · 判定：
-            {primary.determinationLabel}
+            转化分 <strong>{primary.convertedScore}</strong> 分 ·{" "}
+            {primary.determination === "NO"
+              ? "相对偏向（未达偏颇阈值）"
+              : `判定：${primary.determinationLabel}`}
           </div>
         </div>
 

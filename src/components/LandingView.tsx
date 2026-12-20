@@ -45,14 +45,14 @@ export function LandingView({ factors }: LandingViewProps) {
   const handleStart = () => {
     if (!checked) return;
     acceptDisclaimer();
-    router.push("/assessment");
+    router.push("/assessment/");
   };
 
   const handleRestart = () => {
     if (!checked) return;
     resetAssessment(false);
     acceptDisclaimer();
-    router.push("/assessment");
+    router.push("/assessment/");
   };
 
   return (
@@ -88,8 +88,8 @@ export function LandingView({ factors }: LandingViewProps) {
             <div className="flex items-center gap-3 rounded-2xl border border-[#e5efeb] bg-[#f9fcfb] p-3.5">
               <Lock className="h-5 w-5 shrink-0 text-[#2a7b6f]" />
               <div>
-                <div className="text-sm font-semibold">匿名隐私保护</div>
-                <div className="text-xs text-[#5c746e]">无需注册手机号，本地与私有库留存</div>
+                <div className="text-sm font-semibold">全本地零上传</div>
+                <div className="text-xs text-[#5c746e]">无需注册，数据仅保存于您当前浏览器</div>
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-2xl border border-[#e5efeb] bg-[#f9fcfb] p-3.5">
@@ -118,7 +118,7 @@ export function LandingView({ factors }: LandingViewProps) {
                   type="button"
                   onClick={() => {
                     acceptDisclaimer();
-                    router.push("/assessment");
+                    router.push("/assessment/");
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#2a7b6f] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#216359]"
                 >
@@ -183,7 +183,7 @@ export function LandingView({ factors }: LandingViewProps) {
             </p>
           </div>
           <Link
-            href="/history"
+            href="/history/"
             className="text-xs font-medium text-[#2a7b6f] hover:underline"
           >
             查看我的历史报告 →
