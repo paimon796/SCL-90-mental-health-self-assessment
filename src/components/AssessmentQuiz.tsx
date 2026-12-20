@@ -399,7 +399,7 @@ export function AssessmentQuiz({ scale }: AssessmentQuizProps) {
         </div>
 
         <div className="mt-6">
-          <DisclaimerBanner compact />
+          <DisclaimerBanner compact variant="scl90" />
         </div>
       </main>
 

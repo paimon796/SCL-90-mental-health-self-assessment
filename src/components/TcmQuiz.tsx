@@ -401,7 +401,7 @@ export function TcmQuiz({ scale }: TcmQuizProps) {
         </div>
 
         <div className="mt-6">
-          <DisclaimerBanner compact />
+          <DisclaimerBanner compact variant="tcm" />
         </div>
       </main>
 

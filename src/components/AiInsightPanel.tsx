@@ -5,6 +5,9 @@ import { Sparkles, ShieldCheck } from "lucide-react";
 
 interface AiInsightPanelProps {
   initialText: string;
+  title?: string;
+  subtitle?: string;
+  badgeText?: string;
 }
 
 function renderFormattedMarkdown(text: string) {
@@ -96,7 +99,12 @@ function renderFormattedMarkdown(text: string) {
   return blocks;
 }
 
-export function AiInsightPanel({ initialText }: AiInsightPanelProps) {
+export function AiInsightPanel({
+  initialText,
+  title = "AI 温和建议解读",
+  subtitle = "基于您的 10 维度得分结构生成的非诊断性自我关怀与调适参考",
+  badgeText = "本地临床常模引擎 · 零上传隐私保护",
+}: AiInsightPanelProps) {
   const [displayed, setDisplayed] = useState("");
 
   useEffect(() => {
@@ -121,18 +129,14 @@ export function AiInsightPanel({ initialText }: AiInsightPanelProps) {
             <Sparkles className="h-5 w-5" />
           </span>
           <div>
-            <h3 className="text-base font-bold text-[#172b26]">
-              AI 温和建议解读
-            </h3>
-            <p className="text-xs text-[#5c746e]">
-              基于您的 10 维度得分结构生成的非诊断性自我关怀与调适参考
-            </p>
+            <h3 className="text-base font-bold text-[#172b26]">{title}</h3>
+            <p className="text-xs text-[#5c746e]">{subtitle}</p>
           </div>
         </div>
 
         <span className="no-print inline-flex items-center gap-1 rounded-full bg-[#e6f4f1] px-2.5 py-1 text-[11px] font-medium text-[#2a7b6f]">
           <ShieldCheck className="h-3.5 w-3.5" />
-          本地临床常模引擎 · 零上传隐私保护
+          {badgeText}
         </span>
       </div>
 

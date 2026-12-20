@@ -58,7 +58,7 @@ export function PssReportView({ report }: { report: StoredPssReport }) {
         </div>
       </div>
 
-      <DisclaimerBanner compact />
+      <DisclaimerBanner compact variant="pss" />
 
       {/* 压力总分仪表卡片 */}
       <section className="rounded-3xl border border-[#dce7e3] bg-white p-6 shadow-xs sm:p-8">

@@ -74,7 +74,7 @@ export function TcmReportView({ report }: { report: StoredTcmReport }) {
         </div>
       </div>
 
-      <DisclaimerBanner />
+      <DisclaimerBanner variant="tcm" />
 
       {report.validityWarning && (
         <div className="flex items-start gap-3 rounded-2xl border border-sky-200 bg-sky-50/80 px-4 py-3.5 text-sm text-sky-950">
@@ -177,7 +177,12 @@ export function TcmReportView({ report }: { report: StoredTcmReport }) {
       </section>
 
       {/* 综合温和解读 */}
-      <AiInsightPanel initialText={report.wellnessSummary} />
+      <AiInsightPanel
+        initialText={report.wellnessSummary}
+        title="中医体质温和调养解读"
+        subtitle="基于您的九种体质转化分生成的非诊断性日常养生参考"
+        badgeText="国标九体质判定引擎 · 零上传隐私保护"
+      />
 
       {/* 9 种体质全部转化分明细 */}
       <section className="rounded-3xl border border-[#dce7e3] bg-white p-5 shadow-xs sm:p-6">
@@ -272,7 +277,7 @@ export function TcmReportView({ report }: { report: StoredTcmReport }) {
       </section>
 
       <footer className="pt-2">
-        <DisclaimerBanner compact />
+        <DisclaimerBanner compact variant="tcm" />
       </footer>
     </main>
   );

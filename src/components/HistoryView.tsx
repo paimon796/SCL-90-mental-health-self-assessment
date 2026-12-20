@@ -251,7 +251,7 @@ export function HistoryView() {
         </div>
       )}
 
-      <DisclaimerBanner compact />
+      <DisclaimerBanner compact variant="hub" />
     </main>
   );
 }

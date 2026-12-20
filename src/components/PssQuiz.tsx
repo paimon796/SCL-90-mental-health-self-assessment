@@ -244,7 +244,7 @@ export function PssQuiz() {
         </div>
 
         <div className="mt-6">
-          <DisclaimerBanner compact />
+          <DisclaimerBanner compact variant="pss" />
         </div>
       </main>
     </div>

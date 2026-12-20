@@ -400,7 +400,7 @@ export function HubHomeView() {
       )}
 
       {/* 底部统一非医疗诊断免责声明 */}
-      <DisclaimerBanner />
+      <DisclaimerBanner variant="hub" />
     </main>
   );
 }

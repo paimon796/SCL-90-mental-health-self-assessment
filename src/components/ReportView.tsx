@@ -94,7 +94,7 @@ export function ReportView({ report }: { report: StoredReport }) {
       </div>
 
       {/* 显著非医疗诊断免责声明（顶部固定） */}
-      <DisclaimerBanner />
+      <DisclaimerBanner variant="scl90" />
 
       {/* 危机援助热线卡片（条件置顶） */}
       {report.hasCrisisAlert && (
@@ -383,7 +383,7 @@ export function ReportView({ report }: { report: StoredReport }) {
       )}
 
       <footer className="pt-2">
-        <DisclaimerBanner compact />
+        <DisclaimerBanner compact variant="scl90" />
       </footer>
     </main>
   );

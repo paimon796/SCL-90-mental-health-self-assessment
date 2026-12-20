@@ -169,7 +169,7 @@ export function TcmLandingView({ constitutions }: TcmLandingViewProps) {
             </div>
           )}
 
-          <DisclaimerBanner />
+          <DisclaimerBanner variant="tcm" />
 
           <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
             <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[#354d47]">
