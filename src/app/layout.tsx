@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "心境自评 · 多维度心理健康自评系统（SCL-90 原型）",
+  title: "身心健康自评中心 · 心理健康自评 / 中医体质辨识 / 压力快测",
   description:
-    "参考 SCL-90 症状自评量表的 90 题 10 维度心理健康自评系统，支持防刷新自动保存、十维度可视化雷达图报告与温和建议解读。",
+    "集成多维度心理健康自评（SCL-90）、中医九种体质辨识（国家标准 60 题）与国际通用知觉压力快测（PSS-10）的纯前端隐私健康自评平台。",
 };
 
 export default function RootLayout({
