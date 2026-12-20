@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import {
-  Printer,
   RotateCcw,
   Leaf,
   AlertTriangle,
@@ -19,6 +18,7 @@ import type { TcmDetermination } from "@/lib/tcm-scoring-engine";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
 import { TcmReportCharts } from "@/components/TcmReportCharts";
 import { AiInsightPanel } from "@/components/AiInsightPanel";
+import { ReportExportActions } from "@/components/ReportExportActions";
 import { formatDateTime, formatDuration } from "@/lib/utils";
 
 const BADGE_STYLE: Record<TcmDetermination, string> = {
@@ -29,14 +29,19 @@ const BADGE_STYLE: Record<TcmDetermination, string> = {
 };
 
 export function TcmReportView({ report }: { report: StoredTcmReport }) {
+  const reportRef = useRef<HTMLElement>(null);
   const [expandedCode, setExpandedCode] = useState<string | null>(
     report.primaryConstitution.code
   );
   const primary = report.primaryConstitution;
   const balanced = report.constitutions.find((c) => c.isBalanced)!;
+  const dateStamp = report.completedAt.slice(0, 10);
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-7 sm:px-6 sm:py-10">
+    <main
+      ref={reportRef}
+      className="mx-auto max-w-5xl space-y-6 px-4 py-7 sm:px-6 sm:py-10"
+    >
       {/* 顶部标题 */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="space-y-1.5">
@@ -56,14 +61,10 @@ export function TcmReportView({ report }: { report: StoredTcmReport }) {
         </div>
 
         <div className="no-print flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#cfe0da] bg-white px-4 py-2 text-sm font-medium text-[#2c453f] hover:bg-[#f2f7f5]"
-          >
-            <Printer className="h-4 w-4" />
-            打印 / 保存 PDF
-          </button>
+          <ReportExportActions
+            targetRef={reportRef}
+            filename={`中医体质辨识报告_${dateStamp}.pdf`}
+          />
           <Link
             href="/tcm/assessment/"
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#3b7245] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2f5d38]"

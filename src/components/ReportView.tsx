@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  Printer,
   RotateCcw,
   PhoneCall,
   AlertTriangle,
@@ -27,6 +26,7 @@ import { getLocalReports, type StoredReport } from "@/lib/local-reports";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
 import { ReportCharts } from "@/components/ReportCharts";
 import { AiInsightPanel } from "@/components/AiInsightPanel";
+import { ReportExportActions } from "@/components/ReportExportActions";
 import { formatDateTime, formatDuration } from "@/lib/utils";
 
 const LEVEL_BADGE_STYLE: Record<SeverityLevel, string> = {
@@ -37,8 +37,10 @@ const LEVEL_BADGE_STYLE: Record<SeverityLevel, string> = {
 };
 
 export function ReportView({ report }: { report: StoredReport }) {
+  const reportRef = useRef<HTMLElement>(null);
   const [expandedCode, setExpandedCode] = useState<string | null>(null);
   const [history, setHistory] = useState<StoredReport[]>([]);
+  const dateStamp = report.completedAt.slice(0, 10);
 
   useEffect(() => {
     setHistory(getLocalReports());
@@ -54,7 +56,10 @@ export function ReportView({ report }: { report: StoredReport }) {
     }));
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-7 sm:px-6 sm:py-10">
+    <main
+      ref={reportRef}
+      className="mx-auto max-w-5xl space-y-6 px-4 py-7 sm:px-6 sm:py-10"
+    >
       {/* 顶部报告标题与快捷操作 */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="space-y-1.5">
@@ -75,14 +80,10 @@ export function ReportView({ report }: { report: StoredReport }) {
         </div>
 
         <div className="no-print flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#cfe0da] bg-white px-4 py-2 text-sm font-medium text-[#2c453f] transition-colors hover:bg-[#f2f7f5]"
-          >
-            <Printer className="h-4 w-4" />
-            打印 / 保存 PDF
-          </button>
+          <ReportExportActions
+            targetRef={reportRef}
+            filename={`心理健康自评报告_${dateStamp}.pdf`}
+          />
           <Link
             href="/assessment/"
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#2a7b6f] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#216359]"

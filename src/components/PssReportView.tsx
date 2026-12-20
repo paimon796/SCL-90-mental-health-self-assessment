@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  Printer,
   RotateCcw,
   Gauge,
   CheckCircle2,
@@ -26,6 +25,7 @@ import {
 } from "@/lib/hub-reports";
 import type { PssStressLevel } from "@/lib/pss-engine";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
+import { ReportExportActions } from "@/components/ReportExportActions";
 import { formatDateTime, formatDuration } from "@/lib/utils";
 
 const LEVEL_BADGE: Record<PssStressLevel, string> = {
@@ -35,7 +35,9 @@ const LEVEL_BADGE: Record<PssStressLevel, string> = {
 };
 
 export function PssReportView({ report }: { report: StoredPssReport }) {
+  const reportRef = useRef<HTMLElement>(null);
   const [history, setHistory] = useState<StoredPssReport[]>([]);
+  const dateStamp = report.completedAt.slice(0, 10);
 
   useEffect(() => {
     setHistory(getLocalPssReports());
@@ -53,7 +55,10 @@ export function PssReportView({ report }: { report: StoredPssReport }) {
     }));
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+    <main
+      ref={reportRef}
+      className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 sm:py-10"
+    >
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -73,15 +78,11 @@ export function PssReportView({ report }: { report: StoredPssReport }) {
           </h1>
         </div>
 
-        <div className="no-print flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#cfe0da] bg-white px-4 py-2 text-sm font-medium text-[#2c453f] hover:bg-[#f2f7f5]"
-          >
-            <Printer className="h-4 w-4" />
-            打印 / 保存 PDF
-          </button>
+        <div className="no-print flex flex-wrap items-center gap-2">
+          <ReportExportActions
+            targetRef={reportRef}
+            filename={`日常压力快测报告_${dateStamp}.pdf`}
+          />
           <Link
             href="/pss/"
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#4a6799] px-4 py-2 text-sm font-semibold text-white hover:bg-[#3a5482]"
