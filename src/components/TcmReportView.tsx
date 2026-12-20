@@ -29,7 +29,7 @@ const BADGE_STYLE: Record<TcmDetermination, string> = {
 };
 
 export function TcmReportView({ report }: { report: StoredTcmReport }) {
-  const reportRef = useRef<HTMLElement>(null);
+  const reportRef = useRef<HTMLDivElement>(null);
   const [expandedCode, setExpandedCode] = useState<string | null>(
     report.primaryConstitution.code
   );
@@ -38,10 +38,11 @@ export function TcmReportView({ report }: { report: StoredTcmReport }) {
   const dateStamp = report.completedAt.slice(0, 10);
 
   return (
-    <main
-      ref={reportRef}
-      className="mx-auto max-w-5xl space-y-6 px-4 py-7 sm:px-6 sm:py-10"
-    >
+    <main className="mx-auto max-w-5xl">
+      <div
+        ref={reportRef}
+        className="space-y-6 bg-[#f7faf8] px-4 py-7 sm:px-6 sm:py-10"
+      >
       {/* 顶部标题 */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="space-y-1.5">
@@ -282,6 +283,7 @@ export function TcmReportView({ report }: { report: StoredTcmReport }) {
       <footer className="pt-2">
         <DisclaimerBanner compact variant="tcm" />
       </footer>
+      </div>
     </main>
   );
 }

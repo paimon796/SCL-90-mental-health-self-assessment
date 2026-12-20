@@ -5,10 +5,16 @@ export interface ExportPdfOptions {
   filename: string;
 }
 
+interface BlockRange {
+  top: number;
+  bottom: number;
+}
+
 /**
- * 将指定报告 DOM 节点导出为高清多页 A4 PDF 文件并直接触发浏览器下载。
- * 使用 html-to-image（原生浏览器渲染，兼容 Tailwind v4 oklch 颜色、中文字体与 Recharts SVG）
- * 配合 jsPDF 自动按 A4 尺寸分页，并动态按需加载不增加首屏体积。
+ * 将报告容器导出为高清多页 A4 PDF 并触发下载。
+ * 核心保障：
+ * 1. 强制清零容器 margin，彻底解决 mx-auto 导致内容右偏、右侧被裁切的问题；
+ * 2. 读取 DOM 区块与子行边界进行智能分页，避免卡片、图表、文字被拦腰截断。
  */
 export async function exportElementToPdf({
   element,
@@ -19,7 +25,13 @@ export async function exportElementToPdf({
     import("jspdf"),
   ]);
 
-  // 过滤所有带 no-print 类名的交互按钮
+  const containerRect = element.getBoundingClientRect();
+  const renderWidth = Math.ceil(element.offsetWidth || containerRect.width);
+  const renderHeight = Math.ceil(element.scrollHeight || containerRect.height);
+
+  // 收集一级区块和可拆分子行在容器内的相对纵向范围（CSS 像素）
+  const rawBlocks = collectBreakableRanges(element, containerRect.top);
+
   const filter = (node: HTMLElement) => {
     if (node instanceof HTMLElement && node.classList?.contains("no-print")) {
       return false;
@@ -30,13 +42,31 @@ export async function exportElementToPdf({
   const dataUrl = await toPng(element, {
     cacheBust: true,
     pixelRatio: 2,
+    width: renderWidth,
+    height: renderHeight,
     backgroundColor: "#f7faf8",
     filter,
+    style: {
+      margin: "0",
+      marginLeft: "0",
+      marginRight: "0",
+      marginTop: "0",
+      marginBottom: "0",
+      maxWidth: "none",
+      width: `${renderWidth}px`,
+      boxSizing: "border-box",
+      transform: "none",
+    },
   });
 
   const img = await loadImage(dataUrl);
+  const scaleY = img.height / Math.max(1, renderHeight);
 
-  // A4 纵向尺寸（单位：mm）
+  const blocks: BlockRange[] = rawBlocks.map((b) => ({
+    top: Math.max(0, Math.round(b.top * scaleY)),
+    bottom: Math.min(img.height, Math.round(b.bottom * scaleY)),
+  }));
+
   const pdf = new jsPDF({
     orientation: "portrait",
     unit: "mm",
@@ -46,79 +76,165 @@ export async function exportElementToPdf({
   const pageWidth = pdf.internal.pageSize.getWidth(); // 210mm
   const pageHeight = pdf.internal.pageSize.getHeight(); // 297mm
   const margin = 10; // 四周留白 10mm
-  const contentWidth = pageWidth - margin * 2; // 190mm
-  const contentHeight = pageHeight - margin * 2; // 277mm
+  const contentWidthMm = pageWidth - margin * 2; // 190mm
+  const contentHeightMm = pageHeight - margin * 2; // 277mm
 
-  const imgWidthMm = contentWidth;
-  const imgHeightMm = (img.height * imgWidthMm) / img.width;
+  const pxPerMm = img.width / contentWidthMm;
+  const pageMaxPx = Math.floor(contentHeightMm * pxPerMm);
+  const gapPaddingPx = Math.round(6 * scaleY);
+  const minTailPx = Math.round(16 * scaleY);
 
-  // 若单页放得下，直接居中输出
-  if (imgHeightMm <= contentHeight) {
+  const slices = computeSmartSlices(
+    img.height,
+    pageMaxPx,
+    blocks,
+    gapPaddingPx,
+    minTailPx
+  );
+
+  slices.forEach((slice, pageIndex) => {
+    const sliceHeightPx = slice.end - slice.start;
+    if (sliceHeightPx <= 0) return;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = sliceHeightPx;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("浏览器 Canvas 初始化失败");
+    }
+
+    ctx.fillStyle = "#f7faf8";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(
+      img,
+      0,
+      slice.start,
+      img.width,
+      sliceHeightPx,
+      0,
+      0,
+      img.width,
+      sliceHeightPx
+    );
+
+    const sliceDataUrl = canvas.toDataURL("image/png");
+    const sliceHeightMm = sliceHeightPx / pxPerMm;
+
+    if (pageIndex > 0) {
+      pdf.addPage();
+    }
     pdf.addImage(
-      dataUrl,
+      sliceDataUrl,
       "PNG",
       margin,
       margin,
-      imgWidthMm,
-      imgHeightMm,
+      contentWidthMm,
+      sliceHeightMm,
       undefined,
       "FAST"
     );
-  } else {
-    // 超过单页高度时，按 A4 有效页高切片成多张 canvas 逐页写入，避免单页上下边缘内容重叠错位
-    const pxPerMm = img.width / imgWidthMm;
-    const pageSliceHeightPx = Math.floor(contentHeight * pxPerMm);
-    let offsetY = 0;
-    let pageIndex = 0;
-
-    while (offsetY < img.height) {
-      const sliceHeightPx = Math.min(pageSliceHeightPx, img.height - offsetY);
-      const sliceCanvas = document.createElement("canvas");
-      sliceCanvas.width = img.width;
-      sliceCanvas.height = sliceHeightPx;
-      const ctx = sliceCanvas.getContext("2d");
-      if (!ctx) {
-        throw new Error("浏览器 Canvas 初始化失败");
-      }
-
-      ctx.fillStyle = "#f7faf8";
-      ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
-      ctx.drawImage(
-        img,
-        0,
-        offsetY,
-        img.width,
-        sliceHeightPx,
-        0,
-        0,
-        img.width,
-        sliceHeightPx
-      );
-
-      const sliceDataUrl = sliceCanvas.toDataURL("image/png");
-      const sliceHeightMm = sliceHeightPx / pxPerMm;
-
-      if (pageIndex > 0) {
-        pdf.addPage();
-      }
-      pdf.addImage(
-        sliceDataUrl,
-        "PNG",
-        margin,
-        margin,
-        imgWidthMm,
-        sliceHeightMm,
-        undefined,
-        "FAST"
-      );
-
-      offsetY += sliceHeightPx;
-      pageIndex += 1;
-    }
-  }
+  });
 
   const safeName = filename.endsWith(".pdf") ? filename : `${filename}.pdf`;
   pdf.save(safeName);
+}
+
+/**
+ * 收集容器内用于安全分页的原子区块区间：
+ * - 对于常规卡片/图表/段落，将其整体视为不可切断区块；
+ * - 若某区块本身极高（如 10 因子列表），尝试细分其子项，避免把单行文字拦腰切开。
+ */
+function collectBreakableRanges(
+  container: HTMLElement,
+  containerTop: number
+): BlockRange[] {
+  const ranges: BlockRange[] = [];
+  const children = Array.from(container.children).filter(
+    (el): el is HTMLElement =>
+      el instanceof HTMLElement && !el.classList.contains("no-print")
+  );
+
+  for (const child of children) {
+    const rect = child.getBoundingClientRect();
+    if (rect.height < 4) continue;
+
+    // 标有 print-break-avoid 或高度适中的板块保持整体不拆分
+    if (child.classList.contains("print-break-avoid") || rect.height <= 680) {
+      ranges.push({
+        top: rect.top - containerTop,
+        bottom: rect.bottom - containerTop,
+      });
+      continue;
+    }
+
+    // 超高列表区块：尽量按其子元素边界记录可断行范围
+    const subItems = Array.from(child.querySelectorAll(":scope > div > div")).filter(
+      (el): el is HTMLElement =>
+        el instanceof HTMLElement && el.getBoundingClientRect().height >= 20
+    );
+
+    if (subItems.length >= 3) {
+      for (const sub of subItems) {
+        const subRect = sub.getBoundingClientRect();
+        ranges.push({
+          top: subRect.top - containerTop,
+          bottom: subRect.bottom - containerTop,
+        });
+      }
+    } else {
+      ranges.push({
+        top: rect.top - containerTop,
+        bottom: rect.bottom - containerTop,
+      });
+    }
+  }
+
+  return ranges.sort((a, b) => a.top - b.top);
+}
+
+export function computeSmartSlices(
+  totalHeight: number,
+  pageMaxPx: number,
+  blocks: BlockRange[],
+  gapPaddingPx: number,
+  minTailPx: number
+): Array<{ start: number; end: number }> {
+  if (totalHeight <= pageMaxPx) {
+    return [{ start: 0, end: totalHeight }];
+  }
+
+  const slices: Array<{ start: number; end: number }> = [];
+  let cursor = 0;
+
+  while (cursor < totalHeight) {
+    const remaining = totalHeight - cursor;
+    if (remaining <= pageMaxPx) {
+      if (remaining > minTailPx || slices.length === 0) {
+        slices.push({ start: cursor, end: totalHeight });
+      }
+      break;
+    }
+
+    const hardLimit = cursor + pageMaxPx;
+
+    // 找出跨越 hardLimit 的第一个区块
+    const crossingBlock = blocks.find(
+      (b) => b.top < hardLimit && b.bottom > hardLimit
+    );
+
+    let nextCut = hardLimit;
+
+    if (crossingBlock && crossingBlock.top > cursor + minTailPx * 2) {
+      // 将整块顺延到下一页顶部，切点落在它上方的留白处
+      nextCut = Math.max(cursor + 1, crossingBlock.top - gapPaddingPx);
+    }
+
+    slices.push({ start: cursor, end: nextCut });
+    cursor = nextCut;
+  }
+
+  return slices;
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {

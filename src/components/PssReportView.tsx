@@ -35,7 +35,7 @@ const LEVEL_BADGE: Record<PssStressLevel, string> = {
 };
 
 export function PssReportView({ report }: { report: StoredPssReport }) {
-  const reportRef = useRef<HTMLElement>(null);
+  const reportRef = useRef<HTMLDivElement>(null);
   const [history, setHistory] = useState<StoredPssReport[]>([]);
   const dateStamp = report.completedAt.slice(0, 10);
 
@@ -55,10 +55,11 @@ export function PssReportView({ report }: { report: StoredPssReport }) {
     }));
 
   return (
-    <main
-      ref={reportRef}
-      className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 sm:py-10"
-    >
+    <main className="mx-auto max-w-4xl">
+      <div
+        ref={reportRef}
+        className="space-y-6 bg-[#f7faf8] px-4 py-8 sm:px-6 sm:py-10"
+      >
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -141,9 +142,9 @@ export function PssReportView({ report }: { report: StoredPssReport }) {
         {/* 双子维度对比 */}
         <div className="mt-6 grid grid-cols-1 gap-4 border-t border-[#ebf2ef] pt-5 sm:grid-cols-2">
           <div className="rounded-2xl bg-[#f8fafc] p-4">
-            <div className="flex items-center justify-between text-xs text-[#5c746e]">
+            <div className="flex items-center justify-between gap-2 text-xs text-[#5c746e]">
               <span>失控与无助感（越低越轻松）</span>
-              <strong className="text-sm text-[#172b26]">
+              <strong className="shrink-0 whitespace-nowrap text-sm text-[#172b26]">
                 {report.distressScore} / 24
               </strong>
             </div>
@@ -156,9 +157,9 @@ export function PssReportView({ report }: { report: StoredPssReport }) {
           </div>
 
           <div className="rounded-2xl bg-[#f7faf8] p-4">
-            <div className="flex items-center justify-between text-xs text-[#5c746e]">
+            <div className="flex items-center justify-between gap-2 text-xs text-[#5c746e]">
               <span>自我掌控与应对效能（越高越稳健）</span>
-              <strong className="text-sm text-[#172b26]">
+              <strong className="shrink-0 whitespace-nowrap text-sm text-[#172b26]">
                 {report.copingScore} / 16
               </strong>
             </div>
@@ -258,6 +259,7 @@ export function PssReportView({ report }: { report: StoredPssReport }) {
           </div>
         </section>
       )}
+      </div>
     </main>
   );
 }

@@ -37,7 +37,7 @@ const LEVEL_BADGE_STYLE: Record<SeverityLevel, string> = {
 };
 
 export function ReportView({ report }: { report: StoredReport }) {
-  const reportRef = useRef<HTMLElement>(null);
+  const reportRef = useRef<HTMLDivElement>(null);
   const [expandedCode, setExpandedCode] = useState<string | null>(null);
   const [history, setHistory] = useState<StoredReport[]>([]);
   const dateStamp = report.completedAt.slice(0, 10);
@@ -56,10 +56,11 @@ export function ReportView({ report }: { report: StoredReport }) {
     }));
 
   return (
-    <main
-      ref={reportRef}
-      className="mx-auto max-w-5xl space-y-6 px-4 py-7 sm:px-6 sm:py-10"
-    >
+    <main className="mx-auto max-w-5xl">
+      <div
+        ref={reportRef}
+        className="space-y-6 bg-[#f7faf8] px-4 py-7 sm:px-6 sm:py-10"
+      >
       {/* 顶部报告标题与快捷操作 */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="space-y-1.5">
@@ -386,6 +387,7 @@ export function ReportView({ report }: { report: StoredReport }) {
       <footer className="pt-2">
         <DisclaimerBanner compact variant="scl90" />
       </footer>
+      </div>
     </main>
   );
 }
